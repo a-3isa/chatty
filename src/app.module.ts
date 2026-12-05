@@ -7,6 +7,8 @@ import { ChatModule } from './chat/chat.module';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
+import { CsrfGuard } from './auth/csrf.guard';
+import { CsrfController } from './auth/csrf.controller';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 
 @Module({
@@ -26,12 +28,17 @@ import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
       ],
     }),
   ],
-  controllers: [AppController],
+  controllers: [AppController, CsrfController],
   providers: [
     AppService,
+    CsrfGuard,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useExisting: CsrfGuard,
     },
     {
       provide: APP_GUARD,
