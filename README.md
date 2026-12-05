@@ -127,7 +127,7 @@ These are bugs in the current code, recorded here rather than hidden:
 
 - **Refresh and password reset need an access token.** The global JWT guard only exempts register and login, so `/auth/refresh` fails once the access token has expired, and `forgot-password` and `reset-password` work only for a signed-in user.
 - `forgot-password` says a link was emailed, but it only logs it on the server, and it reveals whether a username exists.
-- Helmet, the sanitisation middleware and the CSRF guard are in the code but not enabled; the Socket.IO server accepts any origin.
+- Helmet and the sanitisation middleware are in the code but not enabled; the Socket.IO server accepts any origin.
 - The client keeps tokens in `localStorage`.
 - Planned: real end-to-end tests, and Prisma 7.
 
