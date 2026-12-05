@@ -178,13 +178,27 @@
     </div>
 
     <script>
+      let csrfToken = null;
+      async function getCsrfToken() {
+        if (!csrfToken) {
+          const res = await fetch('http://localhost:3000/csrf-token', {
+            credentials: 'include',
+          });
+          csrfToken = (await res.json()).csrfToken;
+        }
+        return csrfToken;
+      }
       async function login() {
         const username = document.getElementById('login-username').value.trim();
         const password = document.getElementById('login-password').value.trim();
 
         const res = await fetch('http://localhost:3000/auth/login', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': await getCsrfToken(),
+          },
           body: JSON.stringify({ username, password }),
         });
 
