@@ -29,11 +29,14 @@ prepared on a private branch and you are credited in the advisory unless you pre
   token to connect; messages are sent as the socket's own user, and a socket can join
   only its own room.
 - API responses and socket messages expose only a user's id and username.
+- State-changing requests (POST, PUT, PATCH, DELETE) need a CSRF token: a signed
+  double-submit cookie. Fetch a token from `GET /csrf-token` with credentials included,
+  then send it in the `X-CSRF-Token` header.
 - Request bodies are validated with whitelisting, and the HTTP API has a rate limit of
   10 requests a minute per client.
 
-Not active yet, although the code is in the repository: Helmet headers, the request
-sanitisation middleware and the CSRF guard. The bundled HTML client keeps tokens in
+Not active yet, although the code is in the repository: Helmet headers and the request
+sanitisation middleware. The bundled HTML client keeps tokens in
 `localStorage`, and the Socket.IO server accepts any origin.
 
 ## Scope
