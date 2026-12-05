@@ -12,6 +12,11 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     const method: string = request.method;
     const negUrls = ['/auth/register', '/auth/login'];
 
+    // The CSRF token has to be fetchable before anyone has logged in.
+    if (pathname === '/csrf-token' && method === 'GET') {
+      return true;
+    }
+
     // ✅ Bypass guard for /auth/login (and optionally method)
     if (negUrls.includes(pathname) && method === 'POST') {
       return true;
