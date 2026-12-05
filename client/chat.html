@@ -269,6 +269,16 @@
     </div>
 
     <script>
+      let csrfToken = null;
+      async function getCsrfToken() {
+        if (!csrfToken) {
+          const res = await fetch('http://localhost:3000/csrf-token', {
+            credentials: 'include',
+          });
+          csrfToken = (await res.json()).csrfToken;
+        }
+        return csrfToken;
+      }
       let accessToken = localStorage.getItem('authToken');
       const refreshToken = localStorage.getItem('refreshToken');
       const userId = localStorage.getItem('userId');
@@ -284,7 +294,11 @@
         try {
           const res = await fetch('http://localhost:3000/auth/refresh', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': await getCsrfToken(),
+            },
             body: JSON.stringify({ refreshToken }),
           });
           if (res.ok) {
@@ -312,6 +326,11 @@
           ...options.headers,
           Authorization: 'Bearer ' + accessToken,
         };
+        options.credentials = 'include';
+        const method = (options.method || 'GET').toUpperCase();
+        if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+          options.headers['X-CSRF-Token'] = await getCsrfToken();
+        }
         let res = await fetch(url, options);
         if (res.status === 401) {
           // Token expired, try refresh
